@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Flight Booking{% endblock %}
+{% block extra_css %}
+:root{--accent:#2d4a8a;--accent-lt:#4268c4;}
+.hero-bg{background-image:url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2000&auto=format&fit=crop');background-position:center 40%;}
+.hero-overlay{background:linear-gradient(155deg,rgba(45,74,138,0.45) 0%,rgba(8,12,20,0.92) 70%);}
+.stars-deco{position:absolute;inset:0;z-index:1;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 15% 25%,rgba(255,255,255,0.55) 0%,transparent 100%),radial-gradient(1px 1px at 45% 15%,rgba(255,255,255,0.35) 0%,transparent 100%),radial-gradient(2px 2px at 72% 35%,rgba(255,255,255,0.45) 0%,transparent 100%),radial-gradient(1px 1px at 88% 18%,rgba(255,255,255,0.3) 0%,transparent 100%);}
+.t-stripe{background:var(--accent)!important;}
+.t-icon{background:#eaeef8;color:var(--accent);}
+.fchip-on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.airline-badge{font-family:'Cormorant Garamond',serif;font-size:13px;font-weight:700;color:var(--accent);background:#eaeef8;padding:4px 10px;border-radius:4px;margin-top:4px;display:inline-block;}
+.btn-bk{background:var(--accent);color:#fff;border:none;padding:10px 22px;border-radius:5px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:0.25s;text-decoration:none;display:inline-block;}
+.btn-bk:hover{background:var(--accent-lt);transform:translateY(-1px);}
+.trip-toggle{display:flex;gap:4px;margin-bottom:20px;}
+.trip-btn{padding:8px 20px;border:none;border-radius:4px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+.trip-btn.on{background:var(--accent);color:#fff;}
+.trip-btn:not(.on){background:var(--paper);color:var(--smoke);}
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-grain"></div>
+  <div class="stars-deco"></div>
+  <div class="hero-content anim-up">
+    <a href="{{ url_for('home') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    <div class="hero-eyebrow">Air Travel</div>
+    <h1 class="hero-title">Book Your <em>Flight</em></h1>
+    <p class="hero-sub">Domestic and international flights with top airlines. Best fares, instant e-ticket.</p>
+  </div>
+</div>
+
+<div class="search-card">
+  <div class="trip-toggle">
+    <button class="trip-btn on" onclick="this.classList.add('on');document.getElementById('rt-btn').classList.remove('on');document.getElementById('ret').style.display='none'">One Way</button>
+    <button id="rt-btn" class="trip-btn" onclick="this.classList.add('on');document.querySelector('.trip-btn:first-child').classList.remove('on');document.getElementById('ret').style.display=''">Round Trip</button>
+  </div>
+  <div class="sg" style="grid-template-columns:1fr 1fr 150px 150px 80px auto;">
+    <div class="field"><label><i class="fas fa-plane-departure"></i> From</label>
+      <select><option>Hyderabad (HYD)</option><option>Delhi (DEL)</option><option>Mumbai (BOM)</option><option>Chennai (MAA)</option></select></div>
+    <div class="field"><label><i class="fas fa-plane-arrival"></i> To</label>
+      <select><option>Dubai (DXB)</option><option>Singapore (SIN)</option><option>London (LHR)</option><option>Bangkok (BKK)</option></select></div>
+    <div class="field"><label><i class="far fa-calendar"></i> Depart</label><input type="date" id="td"></div>
+    <div class="field" id="ret" style="display:none;"><label><i class="far fa-calendar"></i> Return</label><input type="date"></div>
+    <div class="field"><label><i class="fas fa-users"></i> Pax</label><input type="number" value="1" min="1" max="9"></div>
+    <button class="btn btn-dark"><i class="fas fa-search"></i> Search</button>
+  </div>
+</div>
+
+<div class="filter-row">
+  <span style="font-size:13px;color:var(--smoke);font-weight:600;">Cabin:</span>
+  {% for c in ['Economy','Premium Economy','Business','First Class'] %}
+  <span class="fchip {% if loop.index<=2 %}fchip-on{% endif %}" onclick="this.classList.toggle('fchip-on')">{{ c }}</span>
+  {% endfor %}
+</div>
+
+<div class="results-wrap">
+  <div class="sec-head">
+    <div class="sec-title">Available Flights</div>
+    <span class="pill">{{ flights|length }} flights found</span>
+  </div>
+
+  {% for f in flights %}
+  <div class="t-card">
+    <div class="t-stripe"></div>
+    <div class="t-body">
+      <div class="t-icon"><i class="fas fa-plane"></i></div>
+      <div class="t-info">
+        <div class="t-name">{{ f.name }}</div>
+        <div class="airline-badge">{{ f.airline }}</div>
+        <div style="margin-top:6px;"><span class="badge badge-{{ f.badge }}">{{ f.badge }}</span> <span style="font-size:12px;color:var(--smoke);margin-left:4px;">{{ f.stop }}</span></div>
+      </div>
+      <div class="t-route">
+        <div class="t-city"><div class="t-code">{{ f.src_code }}</div><div class="t-time">{{ f.dep }}</div><div style="font-size:11px;color:var(--smoke)">{{ f.source }}</div></div>
+        <div class="t-line"><div class="t-bar"></div><div class="t-dur">{{ f.duration }}</div></div>
+        <div class="t-city"><div class="t-code">{{ f.dst_code }}</div><div class="t-time">{{ f.arr }}</div><div style="font-size:11px;color:var(--smoke)">{{ f.dest }}</div></div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-width:120px;">
+        {% for a in f.amenities[:3] %}<span class="tag">{{ a }}</span>{% endfor %}
+      </div>
+      <div class="t-price">
+        <div class="t-amt">{{ f.price|inr }}</div>
+        <div class="t-per">per person</div>
+        {% if session.user %}
+          <a href="{{ url_for('seat', service_id=f.id) }}" class="btn-bk">Select Seat</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn-bk">Login to Book</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block extra_js %}<script>const d=document.getElementById('td');if(d){const n=new Date();n.setDate(n.getDate()+1);d.value=n.toISOString().split('T')[0];}</script>{% endblock %}

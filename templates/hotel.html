@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Hotel Booking{% endblock %}
+{% block extra_css %}
+:root{--accent:#6b3a7d;--accent-lt:#9b5aaf;}
+.hero-bg{background-image:url('https://images.unsplash.com/photo-1566073171639-4d8ef58f68ec?q=80&w=2000&auto=format&fit=crop');background-position:center 60%;}
+.hero-overlay{background:linear-gradient(155deg,rgba(107,58,125,0.38) 0%,rgba(8,12,20,0.92) 65%);}
+.fchip-on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.hotels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px;}
+.h-card{background:var(--white);border-radius:16px;overflow:hidden;border:1.5px solid var(--mist);box-shadow:0 4px 24px var(--shadow);transition:all 0.35s cubic-bezier(0.22,0.61,0.36,1);}
+.h-card:hover{transform:translateY(-6px);box-shadow:0 18px 48px rgba(107,58,125,0.14);border-color:var(--accent);}
+.h-img{height:200px;position:relative;overflow:hidden;}
+.h-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s ease;}
+.h-card:hover .h-img img{transform:scale(1.06);}
+.h-type{position:absolute;top:12px;left:12px;background:rgba(8,12,20,0.72);backdrop-filter:blur(8px);color:var(--cream);font-size:11px;font-weight:600;padding:5px 12px;border-radius:3px;letter-spacing:0.5px;}
+.h-rating{position:absolute;top:12px;right:12px;background:var(--gold);color:var(--ink);font-size:12px;font-weight:700;padding:5px 10px;border-radius:3px;display:flex;align-items:center;gap:4px;}
+.h-body{padding:20px 22px;}
+.h-name{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+.h-loc{font-size:13px;color:var(--smoke);margin-bottom:14px;display:flex;align-items:center;gap:5px;}
+.h-ams{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px;}
+.h-am{font-size:11px;background:var(--paper);color:var(--smoke);padding:4px 10px;border-radius:3px;}
+.h-footer{display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid var(--mist);padding-top:16px;}
+.h-price-amt{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--ink);}
+.h-price-per{font-size:12px;color:var(--smoke);}
+.stars{color:var(--gold);font-size:12px;margin-bottom:6px;letter-spacing:2px;}
+.btn-bk{background:var(--accent);color:#fff;border:none;padding:10px 22px;border-radius:5px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:0.25s;text-decoration:none;display:inline-block;}
+.btn-bk:hover{background:var(--accent-lt);transform:translateY(-1px);}
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-content anim-up">
+    <a href="{{ url_for('home') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    <div class="hero-eyebrow">Luxury Stays</div>
+    <h1 class="hero-title">Book Your <em>Hotel</em></h1>
+    <p class="hero-sub">From budget inns to five-star palaces — find the perfect stay for every journey.</p>
+  </div>
+</div>
+
+<div class="search-card">
+  <div class="sg" style="grid-template-columns:1fr 160px 160px 100px auto;">
+    <div class="field"><label><i class="fas fa-map-marker-alt"></i> City</label>
+      <select><option>Chennai</option><option>Hyderabad</option><option>Mumbai</option><option>Goa</option><option>Delhi</option></select></div>
+    <div class="field"><label><i class="fas fa-sign-in-alt"></i> Check In</label><input type="date" id="cin"></div>
+    <div class="field"><label><i class="fas fa-sign-out-alt"></i> Check Out</label><input type="date" id="cout"></div>
+    <div class="field"><label><i class="fas fa-users"></i> Guests</label><input type="number" value="2" min="1" max="10"></div>
+    <button class="btn btn-gold"><i class="fas fa-search"></i> Search</button>
+  </div>
+</div>
+
+<div class="filter-row">
+  <span style="font-size:13px;color:var(--smoke);font-weight:600;">Type:</span>
+  {% for t in ['Luxury','Budget','Resort','Business','Villa'] %}
+  <span class="fchip fchip-on" onclick="this.classList.toggle('fchip-on')">{{ t }}</span>
+  {% endfor %}
+</div>
+
+<div class="results-wrap">
+  <div class="sec-head">
+    <div class="sec-title">Available Hotels</div>
+    <span class="pill">{{ hotels|length }} hotels found</span>
+  </div>
+  <div class="hotels-grid">
+    {% for h in hotels %}
+    <div class="h-card">
+      <div class="h-img">
+        <img src="{{ h.img }}" alt="{{ h.name }}" loading="lazy">
+        <div class="h-type">{{ h.type }}</div>
+        <div class="h-rating"><i class="fas fa-star"></i> {{ h.rating }}</div>
+      </div>
+      <div class="h-body">
+        <div class="stars">{{ '★' * h.stars }}{{ '☆' * (5 - h.stars) }}</div>
+        <div class="h-name">{{ h.name }}</div>
+        <div class="h-loc"><i class="fas fa-map-marker-alt"></i> {{ h.city }}</div>
+        <div class="h-ams">
+          {% for a in h.amenities[:4] %}
+          <span class="h-am"><i class="fas fa-check" style="color:var(--accent);font-size:9px;margin-right:3px;"></i>{{ a }}</span>
+          {% endfor %}
+          {% if h.amenities|length > 4 %}<span class="h-am">+{{ h.amenities|length - 4 }} more</span>{% endif %}
+        </div>
+        <div class="h-footer">
+          <div>
+            <div class="h-price-amt">{{ h.price|inr }}</div>
+            <div class="h-price-per">/ night · taxes extra</div>
+          </div>
+          {% if session.user %}
+            <a href="{{ url_for('seat', service_id=h.id) }}" class="btn-bk">Book Room</a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn-bk">Login to Book</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const ci=document.getElementById('cin'),co=document.getElementById('cout');
+if(ci&&co){const n=new Date();n.setDate(n.getDate()+1);ci.value=n.toISOString().split('T')[0];const n2=new Date();n2.setDate(n2.getDate()+2);co.value=n2.toISOString().split('T')[0];}
+</script>
+{% endblock %}

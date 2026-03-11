@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block extra_css %}
+body{background:var(--paper);}
+.dash-layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 57px);}
+.sidebar{background:var(--ink);padding:36px 26px;display:flex;flex-direction:column;}
+.sb-logo{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--cream);margin-bottom:36px;}
+.sb-logo span{color:var(--gold);}
+.sb-user{display:flex;align-items:center;gap:13px;background:rgba(255,255,255,0.05);border-radius:10px;padding:14px;margin-bottom:32px;border:1px solid rgba(255,255,255,0.07);}
+.sb-avatar{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--teal-lt));display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:#fff;flex-shrink:0;}
+.sb-uname{font-size:14px;font-weight:600;color:var(--cream);}
+.sb-uemail{font-size:11px;color:rgba(248,244,237,0.35);margin-top:1px;}
+.sb-nav{flex:1;}
+.sb-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;color:rgba(248,244,237,0.45);font-size:14px;font-weight:500;cursor:pointer;transition:0.25s;margin-bottom:3px;text-decoration:none;}
+.sb-item i{width:18px;text-align:center;font-size:14px;}
+.sb-item:hover,.sb-item.on{background:rgba(255,255,255,0.07);color:var(--cream);}
+.sb-item.on{color:var(--gold);}
+.sb-sep{height:1px;background:rgba(255,255,255,0.07);margin:18px 0;}
+.sb-out{display:flex;align-items:center;gap:10px;padding:11px 14px;color:rgba(248,244,237,0.3);font-size:14px;cursor:pointer;transition:0.25s;text-decoration:none;border-radius:8px;}
+.sb-out:hover{color:#e88;background:rgba(196,92,46,0.08);}
+.main{padding:44px 52px;overflow-y:auto;}
+.top-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:38px;}
+.greeting{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:700;color:var(--ink);}
+.datep{font-size:13px;color:var(--smoke);margin-top:4px;}
+.wcard{background:linear-gradient(120deg,var(--teal) 0%,#0e4a50 100%);border-radius:18px;padding:36px 44px;display:flex;justify-content:space-between;align-items:center;margin-bottom:34px;overflow:hidden;position:relative;}
+.wcard::before{content:'';position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,0.05);}
+.wcard-text h3{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:#fff;margin-bottom:6px;}
+.wcard-text p{font-size:14px;color:rgba(255,255,255,0.65);}
+.wcard-icon{font-size:64px;opacity:0.18;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:38px;}
+.scard{background:var(--white);border-radius:14px;padding:24px;border:1.5px solid var(--mist);position:relative;overflow:hidden;}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0;}
+.scard.c1::before{background:var(--teal);}
+.scard.c2::before{background:var(--gold);}
+.scard.c3::before{background:var(--bus-c);}
+.scard-icon{font-size:28px;margin-bottom:12px;}
+.scard-val{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:700;color:var(--ink);line-height:1;}
+.scard-lbl{font-size:13px;color:var(--smoke);margin-top:5px;}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.sec-hd h3{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:42px;}
+.qcard{background:var(--white);border-radius:14px;padding:22px;text-align:center;text-decoration:none;display:block;border:1.5px solid var(--mist);transition:all 0.3s;position:relative;overflow:hidden;}
+.qcard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;transform:scaleX(0);transition:0.3s;}
+.qcard.bus::after{background:var(--bus-c);}
+.qcard.train::after{background:var(--train-c);}
+.qcard.flight::after{background:var(--flight-c);}
+.qcard.hotel::after{background:var(--hotel-c);}
+.qcard:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(8,12,20,0.09);}
+.qcard:hover::after{transform:scaleX(1);}
+.qe{font-size:32px;margin-bottom:10px;display:block;}
+.qn{font-weight:700;font-size:15px;margin-bottom:3px;color:var(--ink);}
+.qf{font-size:12px;color:var(--smoke);}
+.bwrap{background:var(--white);border-radius:16px;border:1.5px solid var(--mist);overflow:hidden;}
+.btable{width:100%;border-collapse:collapse;}
+.btable thead th{text-align:left;padding:14px 20px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--smoke);background:var(--paper);border-bottom:1.5px solid var(--mist);font-weight:600;}
+.btable tbody td{padding:14px 20px;font-size:14px;border-bottom:1px solid var(--mist);vertical-align:middle;}
+.btable tbody tr:last-child td{border-bottom:none;}
+.btable tbody tr:hover{background:var(--paper);}
+.tchip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:4px;font-size:12px;font-weight:600;}
+.tchip.Bus{background:#fef0eb;color:var(--bus-c);}
+.tchip.Train{background:#e8f4f5;color:var(--train-c);}
+.tchip.Flight{background:#eaeef8;color:var(--flight-c);}
+.tchip.Hotel{background:#f3ebf6;color:var(--hotel-c);}
+.sdot{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;margin-right:6px;}
+.cbtn{background:none;border:1.5px solid var(--mist);border-radius:6px;padding:6px 13px;font-size:12px;color:var(--smoke);cursor:pointer;font-family:'Outfit',sans-serif;transition:0.25s;}
+.cbtn:hover{border-color:var(--bus-c);color:var(--bus-c);}
+.empty{text-align:center;padding:56px 20px;color:var(--smoke);}
+.empty .ei{font-size:52px;margin-bottom:16px;}
+.empty h4{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--ink);margin-bottom:8px;}
+/* cancel modal inside dashboard */
+.ci-icon{width:60px;height:60px;background:#fff5f5;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:22px;color:var(--bus-c);margin-bottom:18px;}
+.btn-conf{flex:1;padding:13px;background:var(--bus-c);border:none;border-radius:8px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#fff;transition:0.25s;text-decoration:none;display:flex;align-items:center;justify-content:center;}
+.btn-conf:hover{background:#b04a20;}
+{% endblock %}
+
+{% block content %}
+<!-- Cancel modal -->
+<div class="modal-bg" id="cmodal">
+  <div class="modal-box">
+    <div class="ci-icon"><i class="fas fa-times"></i></div>
+    <h3>Cancel Booking?</h3>
+    <p>This booking will be permanently cancelled. Refund will be credited in 5–7 business days.</p>
+    <div class="modal-actions">
+      <button class="btn-keep" onclick="document.getElementById('cmodal').classList.remove('open')">Keep Booking</button>
+      <form method="POST" id="cform" style="flex:1;">
+        <input type="hidden" name="_method" value="POST">
+        <button type="submit" class="btn-conf">Yes, Cancel</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sb-logo">Travel<span>Go</span></div>
+    <div class="sb-user">
+      <div class="sb-avatar">{{ name[0].upper() }}</div>
+      <div>
+        <div class="sb-uname">{{ name }}</div>
+        <div class="sb-uemail">{{ session.user }}</div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <a href="{{ url_for('dashboard') }}" class="sb-item on"><i class="fas fa-th-large"></i> Overview</a>
+      <a href="{{ url_for('bus') }}"    class="sb-item"><i class="fas fa-bus"></i> Bus</a>
+      <a href="{{ url_for('train') }}"  class="sb-item"><i class="fas fa-train"></i> Train</a>
+      <a href="{{ url_for('flight') }}" class="sb-item"><i class="fas fa-plane"></i> Flight</a>
+      <a href="{{ url_for('hotel') }}"  class="sb-item"><i class="fas fa-hotel"></i> Hotel</a>
+      <div class="sb-sep"></div>
+      <a href="#" class="sb-item"><i class="fas fa-ticket-alt"></i> My Bookings</a>
+    </nav>
+    <a href="{{ url_for('logout') }}" class="sb-out"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+  </aside>
+
+  <main class="main">
+    <div class="top-row">
+      <div>
+        <div class="greeting" id="greet">Good day, {{ name.split()[0] }}!</div>
+        <div class="datep" id="datep"></div>
+      </div>
+      <a href="{{ url_for('bus') }}" class="btn btn-teal btn-sm"><i class="fas fa-plus"></i> New Booking</a>
+    </div>
+
+    <div class="wcard">
+      <div class="wcard-text">
+        <h3>Your Journey Hub</h3>
+        <p>Manage all your bookings, track trips and plan your next adventure.</p>
+      </div>
+      <div class="wcard-icon">🌍</div>
+    </div>
+
+    {% if request.args.get('cancelled') %}
+    <div class="alert alert-ok" style="margin-bottom:24px;"><i class="fas fa-check-circle"></i> Booking cancelled. Refund will be processed in 5–7 business days.</div>
+    {% endif %}
+
+    <div class="stats-row">
+      <div class="scard c1"><div class="scard-icon">🎫</div><div class="scard-val">{{ bookings|length }}</div><div class="scard-lbl">Total Bookings</div></div>
+      <div class="scard c2"><div class="scard-icon">💰</div><div class="scard-val">{{ total_spent|inr }}</div><div class="scard-lbl">Total Spent</div></div>
+      <div class="scard c3"><div class="scard-icon">📍</div><div class="scard-val">{{ cities }}</div><div class="scard-lbl">Destinations</div></div>
+    </div>
+
+    <div class="sec-hd"><h3>Quick Book</h3></div>
+    <div class="qgrid">
+      <a href="{{ url_for('bus') }}"    class="qcard bus"   ><span class="qe">🚌</span><div class="qn">Bus</div><div class="qf">From ₹700</div></a>
+      <a href="{{ url_for('train') }}"  class="qcard train" ><span class="qe">🚆</span><div class="qn">Train</div><div class="qf">From ₹900</div></a>
+      <a href="{{ url_for('flight') }}" class="qcard flight"><span class="qe">✈️</span><div class="qn">Flight</div><div class="qf">From ₹8,500</div></a>
+      <a href="{{ url_for('hotel') }}"  class="qcard hotel" ><span class="qe">🏨</span><div class="qn">Hotel</div><div class="qf">From ₹1,500</div></a>
+    </div>
+
+    <div class="sec-hd">
+      <h3>My Bookings</h3>
+      <span class="pill">{{ bookings|length }} booking{{ 's' if bookings|length != 1 else '' }}</span>
+    </div>
+    <div class="bwrap">
+      {% if bookings %}
+      <table class="btable">
+        <thead>
+          <tr>
+            <th>Type</th><th>Route</th><th>Date</th>
+            <th>Departs</th><th>Arrives</th><th>Seats</th>
+            <th>Paid</th><th>Status</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td><span class="tchip {{ b.type }}">{{ b.type }}</span></td>
+            <td><strong>{{ b.source }}</strong> → <strong>{{ b.dest }}</strong><br><span style="font-size:12px;color:var(--smoke)">{{ b.name }}</span></td>
+            <td>{{ b.date }}</td>
+            <td><strong>{{ b.dep }}</strong></td>
+            <td><strong>{{ b.arr }}</strong></td>
+            <td>{{ b.seats }}</td>
+            <td><strong>{{ b.total|inr }}</strong></td>
+            <td><span class="sdot"></span>Confirmed</td>
+            <td>
+              <button class="cbtn" onclick="openCancel('{{ url_for('cancel_booking', booking_id=b.id) }}')">
+                <i class="fas fa-times"></i> Cancel
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">
+        <div class="ei">🗺️</div>
+        <h4>No trips yet</h4>
+        <p>Book your first bus, train, flight or hotel to see it here.</p>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const now = new Date();
+const h = now.getHours();
+const greets = ['Good morning','Good afternoon','Good evening'];
+const g = h<12?0:h<17?1:2;
+document.getElementById('greet').textContent = greets[g] + ', {{ name.split()[0] }}!';
+document.getElementById('datep').textContent = now.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+function openCancel(url) {
+  document.getElementById('cform').action = url;
+  document.getElementById('cmodal').classList.add('open');
+}
+</script>
+{% endblock %}

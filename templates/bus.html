@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Bus Booking{% endblock %}
+{% block extra_css %}
+:root{--accent:#c45c2e;--accent-lt:#e8825a;}
+.hero-bg{background-image:url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=2000&auto=format&fit=crop');}
+.hero-overlay{background:linear-gradient(155deg,rgba(196,92,46,0.35) 0%,rgba(8,12,20,0.9) 65%);}
+.t-stripe{background:var(--accent)!important;}
+.t-icon{background:#fef0eb;color:var(--accent);}
+.fchip-on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.avail{display:inline-flex;align-items:center;gap:5px;background:#fef0eb;color:var(--accent);font-size:11px;font-weight:600;padding:4px 10px;border-radius:3px;margin-top:6px;}
+.btn-bk{background:var(--accent);color:#fff;border:none;padding:10px 22px;border-radius:5px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:0.25s;text-decoration:none;display:inline-block;}
+.btn-bk:hover{background:var(--accent-lt);transform:translateY(-1px);}
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-content anim-up">
+    <a href="{{ url_for('home') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    <div class="hero-eyebrow">Road Journeys</div>
+    <h1 class="hero-title">Book Your <em>Bus</em></h1>
+    <p class="hero-sub">Comfortable overnight and express bus services across all major routes.</p>
+  </div>
+</div>
+
+<div class="search-card">
+  <div class="sg" style="grid-template-columns:1fr 1fr 160px 100px auto;">
+    <div class="field"><label><i class="fas fa-map-marker-alt"></i> From</label>
+      <select><option>Hyderabad</option><option>Chennai</option><option>Mumbai</option></select></div>
+    <div class="field"><label><i class="fas fa-map-marker"></i> To</label>
+      <select><option>Bangalore</option><option>Hyderabad</option><option>Chennai</option></select></div>
+    <div class="field"><label><i class="far fa-calendar-alt"></i> Date</label><input type="date" id="td"></div>
+    <div class="field"><label><i class="fas fa-users"></i> Seats</label><input type="number" value="1" min="1" max="9"></div>
+    <button class="btn btn-gold"><i class="fas fa-search"></i> Search</button>
+  </div>
+</div>
+
+<div class="filter-row">
+  <span style="font-size:13px;color:var(--smoke);font-weight:600;">Filter:</span>
+  <span class="fchip fchip-on" onclick="this.classList.toggle('fchip-on')">AC Sleeper</span>
+  <span class="fchip fchip-on" onclick="this.classList.toggle('fchip-on')">Non-AC Sleeper</span>
+  <span class="fchip fchip-on" onclick="this.classList.toggle('fchip-on')">AC Seater</span>
+  <span class="fchip fchip-on" onclick="this.classList.toggle('fchip-on')">Volvo</span>
+</div>
+
+<div class="results-wrap">
+  <div class="sec-head">
+    <div class="sec-title">Available Buses</div>
+    <span class="pill">{{ buses|length }} buses found</span>
+  </div>
+
+  {% for b in buses %}
+  <div class="t-card">
+    <div class="t-stripe"></div>
+    <div class="t-body">
+      <div class="t-icon"><i class="fas fa-bus"></i></div>
+      <div class="t-info">
+        <div class="t-name">{{ b.name }} <span class="badge badge-{{ 'popular' if b.badge=='popular' else 'fast' if b.badge=='fast' else 'deal' }}">{{ b.badge }}</span></div>
+        <div class="t-sub">{{ b.operator }} · {{ b.type }}</div>
+        <div class="avail"><i class="fas fa-couch"></i> {{ b.total_seats - b.booked|length }} seats left</div>
+      </div>
+      <div class="t-route">
+        <div class="t-city"><div class="t-code">{{ b.source[:3].upper() }}</div><div class="t-time">{{ b.dep }}</div><div style="font-size:11px;color:var(--smoke)">{{ b.source }}</div></div>
+        <div class="t-line"><div class="t-bar"></div><div class="t-dur">{{ b.duration }}</div></div>
+        <div class="t-city"><div class="t-code">{{ b.dest[:3].upper() }}</div><div class="t-time">{{ b.arr }}</div><div style="font-size:11px;color:var(--smoke)">{{ b.dest }}</div></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;min-width:120px;">
+        {% for a in b.amenities[:3] %}<span class="tag">{{ a }}</span>{% endfor %}
+      </div>
+      <div class="t-price">
+        <div class="t-amt">{{ b.price|inr }}</div>
+        <div class="t-per">per seat</div>
+        {% if session.user %}
+          <a href="{{ url_for('seat', service_id=b.id) }}" class="btn-bk">Select Seats</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn-bk">Login to Book</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block extra_js %}<script>const d=document.getElementById('td');if(d){const n=new Date();n.setDate(n.getDate()+1);d.value=n.toISOString().split('T')[0];}</script>{% endblock %}

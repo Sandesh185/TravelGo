@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block extra_css %}
+body{background:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.wrap{display:grid;grid-template-columns:1fr 1fr;max-width:900px;width:100%;border-radius:20px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,0.5);animation:fadeInUp 0.6s ease both;}
+.img-side{position:relative;overflow:hidden;min-height:600px;background:url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=1000&auto=format&fit=crop')center/cover;}
+.img-side::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,12,20,0),rgba(8,12,20,0.72));}
+.img-text{position:absolute;bottom:40px;left:36px;right:36px;z-index:1;}
+.img-text h2{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700;color:#fff;margin-bottom:8px;}
+.img-text p{font-size:14px;color:rgba(255,255,255,0.65);}
+.form-side{background:var(--white);padding:48px;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;}
+.fl{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--teal);margin-bottom:28px;}
+.fl span{color:var(--gold);}
+.form-side h3{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;margin-bottom:4px;}
+.sub{font-size:14px;color:var(--smoke);margin-bottom:26px;}
+.ff{margin-bottom:16px;}
+.ff label{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--smoke);font-weight:600;margin-bottom:7px;}
+.ff input{width:100%;padding:13px 16px;border:1.5px solid var(--mist);border-radius:8px;font-family:'Outfit',sans-serif;font-size:14px;color:var(--ink);outline:none;transition:0.25s;}
+.ff input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,107,114,0.1);}
+.btn-reg{width:100%;padding:15px;background:var(--teal);color:#fff;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:0.3s;margin-top:4px;}
+.btn-reg:hover{background:var(--teal-lt);transform:translateY(-1px);}
+.footer-link{margin-top:16px;text-align:center;font-size:14px;color:var(--smoke);}
+.footer-link a{color:var(--teal);font-weight:600;text-decoration:none;}
+.back{display:flex;align-items:center;gap:6px;color:var(--smoke);font-size:13px;text-decoration:none;margin-top:12px;justify-content:center;transition:0.25s;}
+.back:hover{color:var(--teal);}
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="img-side">
+    <div class="img-text"><h2>Begin Your Adventure</h2><p>Join thousands of travelers who book smarter with TravelGo.</p></div>
+  </div>
+  <div class="form-side">
+    <div class="fl">Travel<span>Go</span></div>
+    <h3>Create Account</h3>
+    <div class="sub">Sign up to start booking your journeys</div>
+    {% if error %}<div class="alert alert-err"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>{% endif %}
+    <form method="POST" action="{{ url_for('register') }}">
+      <div class="ff"><label>Full Name</label><input type="text" name="name" placeholder="Rahul Sharma" required></div>
+      <div class="ff"><label>Email Address</label><input type="email" name="email" placeholder="you@example.com" required></div>
+      <div class="ff"><label>Password</label><input type="password" name="password" placeholder="Min. 8 characters" required></div>
+      <div class="ff"><label>Confirm Password</label><input type="password" name="password2" placeholder="Repeat password" required></div>
+      <button type="submit" class="btn-reg">Create Account <i class="fas fa-arrow-right"></i></button>
+    </form>
+    <div class="footer-link">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></div>
+    <a href="{{ url_for('home') }}" class="back"><i class="fas fa-arrow-left"></i> Back to Home</a>
+  </div>
+</div>
+{% endblock %}

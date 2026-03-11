@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Train Booking{% endblock %}
+{% block extra_css %}
+:root{--accent:#1b6b72;--accent-lt:#2a9ca6;}
+.hero-bg{background-image:url('https://images.unsplash.com/photo-1474487548417-781cb71495f3?q=80&w=2000&auto=format&fit=crop');}
+.hero-overlay{background:linear-gradient(155deg,rgba(27,107,114,0.4) 0%,rgba(8,12,20,0.9) 65%);}
+.track{position:absolute;bottom:0;left:0;right:0;height:6px;z-index:3;background:repeating-linear-gradient(90deg,var(--accent) 0,var(--accent) 40px,transparent 40px,transparent 50px);opacity:0.4;}
+.t-stripe{background:var(--accent)!important;}
+.t-icon{background:#e8f4f5;color:var(--accent);}
+.fchip-on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.avail{display:inline-flex;align-items:center;gap:5px;background:#e8f4f5;color:var(--accent);font-size:11px;font-weight:600;padding:4px 10px;border-radius:3px;margin-top:6px;}
+.btn-bk{background:var(--accent);color:#fff;border:none;padding:10px 22px;border-radius:5px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:0.25s;text-decoration:none;display:inline-block;}
+.btn-bk:hover{background:var(--accent-lt);transform:translateY(-1px);}
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-grain"></div>
+  <div class="track"></div>
+  <div class="hero-content anim-up">
+    <a href="{{ url_for('home') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    <div class="hero-eyebrow">Rail Journeys</div>
+    <h1 class="hero-title">Book Your <em>Train</em></h1>
+    <p class="hero-sub">Express trains, overnight sleepers and scenic rail journeys across India.</p>
+  </div>
+</div>
+
+<div class="search-card">
+  <div class="sg" style="grid-template-columns:1fr 1fr 160px 100px auto;">
+    <div class="field"><label><i class="fas fa-map-marker-alt"></i> From</label>
+      <select><option>Hyderabad</option><option>Chennai</option><option>Delhi</option><option>Mumbai</option></select></div>
+    <div class="field"><label><i class="fas fa-map-marker"></i> To</label>
+      <select><option>Delhi</option><option>Bangalore</option><option>Mumbai</option><option>Hyderabad</option></select></div>
+    <div class="field"><label><i class="far fa-calendar-alt"></i> Date</label><input type="date" id="td"></div>
+    <div class="field"><label><i class="fas fa-users"></i> Pax</label><input type="number" value="1" min="1" max="6"></div>
+    <button class="btn btn-teal"><i class="fas fa-search"></i> Search</button>
+  </div>
+</div>
+
+<div class="filter-row">
+  <span style="font-size:13px;color:var(--smoke);font-weight:600;">Class:</span>
+  {% for cls in ['1A · First AC','2A · Second AC','3A · Third AC','SL · Sleeper','GN · General'] %}
+  <span class="fchip fchip-on" onclick="this.classList.toggle('fchip-on')">{{ cls }}</span>
+  {% endfor %}
+</div>
+
+<div class="results-wrap">
+  <div class="sec-head">
+    <div class="sec-title">Available Trains</div>
+    <span class="pill">{{ trains|length }} trains found</span>
+  </div>
+
+  {% for t in trains %}
+  <div class="t-card">
+    <div class="t-stripe"></div>
+    <div class="t-body">
+      <div class="t-icon"><i class="fas fa-train"></i></div>
+      <div class="t-info">
+        <div class="t-name">{{ t.name }} <span class="badge badge-{{ t.badge }}">{{ t.badge }}</span></div>
+        <div class="t-sub">Train #{{ t.number }}</div>
+        <div class="avail"><i class="fas fa-chair"></i> {{ t.total_seats - t.booked|length }} berths</div>
+      </div>
+      <div class="t-route">
+        <div class="t-city"><div class="t-code">{{ t.source[:3].upper() }}</div><div class="t-time">{{ t.dep }}</div><div style="font-size:11px;color:var(--smoke)">{{ t.source }}</div></div>
+        <div class="t-line"><div class="t-bar"></div><div class="t-dur">{{ t.duration }}</div></div>
+        <div class="t-city"><div class="t-code">{{ t.dest[:3].upper() }}</div><div class="t-time">{{ t.arr }}</div><div style="font-size:11px;color:var(--smoke)">{{ t.dest }}</div></div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;min-width:120px;">
+        {% for c in t.classes %}<span class="tag">{{ c }}</span>{% endfor %}
+      </div>
+      <div class="t-price">
+        <div class="t-amt">{{ t.price|inr }}</div>
+        <div class="t-per">onwards</div>
+        {% if session.user %}
+          <a href="{{ url_for('seat', service_id=t.id) }}" class="btn-bk">Book Berth</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn-bk">Login to Book</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block extra_js %}<script>const d=document.getElementById('td');if(d){const n=new Date();n.setDate(n.getDate()+1);d.value=n.toISOString().split('T')[0];}</script>{% endblock %}

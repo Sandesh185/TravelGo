@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Payment{% endblock %}
+{% block extra_css %}
+body{background:radial-gradient(ellipse 80% 60% at 10% 80%,rgba(27,107,114,0.07) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 90% 20%,rgba(200,169,110,0.07) 0%,transparent 60%),var(--paper);display:flex;align-items:center;justify-content:center;padding:40px 20px;min-height:100vh;}
+.pay-wrap{display:grid;grid-template-columns:1fr 420px;max-width:920px;width:100%;border-radius:20px;overflow:hidden;box-shadow:0 24px 72px rgba(8,12,20,0.18);animation:fadeInUp 0.6s ease both;}
+.pay-left{background:var(--ink);padding:52px 48px;position:relative;overflow:hidden;display:flex;flex-direction:column;}
+.pay-left::before{content:'';position:absolute;top:-80px;right:-80px;width:280px;height:280px;border-radius:50%;background:rgba(200,169,110,0.06);}
+.pay-left::after{content:'';position:absolute;bottom:-40px;left:-40px;width:200px;height:200px;border-radius:50%;background:rgba(27,107,114,0.06);}
+.pl-logo{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--cream);margin-bottom:44px;position:relative;z-index:1;}
+.pl-logo span{color:var(--gold);}
+.pi{margin-bottom:16px;position:relative;z-index:1;}
+.pi-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(248,244,237,0.3);margin-bottom:4px;}
+.pi-val{font-size:15px;color:var(--cream);font-weight:500;}
+.route-box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px 18px;display:flex;align-items:center;gap:16px;margin:18px 0;position:relative;z-index:1;}
+.rb-code{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--cream);}
+.rb-sub{font-size:11px;color:rgba(248,244,237,0.38);margin-top:2px;}
+.rb-mid{flex:1;text-align:center;}
+.rb-line{height:1px;background:linear-gradient(to right,var(--teal),var(--gold));margin-bottom:5px;}
+.rb-dur{font-size:11px;color:rgba(248,244,237,0.4);}
+.times-row{display:flex;justify-content:space-between;position:relative;z-index:1;margin-top:8px;}
+.tr{font-size:13px;font-weight:600;color:rgba(248,244,237,0.8);}
+.total-blk{margin-top:auto;position:relative;z-index:1;padding-top:28px;border-top:1px solid rgba(255,255,255,0.08);}
+.tb-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(248,244,237,0.3);margin-bottom:8px;}
+.tb-amt{font-family:'Cormorant Garamond',serif;font-size:54px;font-weight:700;color:var(--gold);line-height:1;}
+.tb-bk{font-size:12px;color:rgba(248,244,237,0.3);margin-top:6px;}
+.secure{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(248,244,237,0.3);margin-top:16px;}
+.pay-right{background:var(--white);padding:52px 44px;overflow-y:auto;}
+.pay-right h3{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;margin-bottom:6px;}
+.pay-right p{font-size:13px;color:var(--smoke);margin-bottom:28px;}
+.pm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:28px;}
+.pm{border:2px solid var(--mist);border-radius:10px;padding:14px 12px;cursor:pointer;text-align:center;transition:0.25s;color:var(--smoke);font-size:13px;font-weight:500;background:none;}
+.pm i{display:block;font-size:22px;margin-bottom:6px;}
+.pm.on{border-color:var(--teal);background:rgba(27,107,114,0.07);color:var(--teal);}
+.pf{margin-bottom:16px;}
+.pf label{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--smoke);font-weight:600;margin-bottom:7px;}
+.pf input,.pf select{width:100%;padding:13px 16px;border:1.5px solid var(--mist);border-radius:8px;font-family:'Outfit',sans-serif;font-size:14px;color:var(--ink);outline:none;transition:0.25s;background:var(--white);}
+.pf input:focus,.pf select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(27,107,114,0.1);}
+.cr{display:grid;grid-template-columns:2fr 1fr;gap:12px;}
+.btn-pay{width:100%;padding:16px;background:var(--teal);color:#fff;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:0.3s;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;}
+.btn-pay:hover{background:var(--teal-lt);transform:translateY(-1px);}
+.demo-note{text-align:center;font-size:12px;color:var(--smoke);margin-top:12px;}
+{% endblock %}
+
+{% block content %}
+<div class="pay-wrap">
+  <!-- LEFT summary -->
+  <div class="pay-left">
+    <div class="pl-logo">Travel<span>Go</span></div>
+    <div class="pi"><div class="pi-lbl">Booking For</div><div class="pi-val">{{ bf.service_name }}</div></div>
+    <div class="route-box">
+      <div><div class="rb-code">{{ bf.source[:3].upper() }}</div><div class="rb-sub">{{ bf.source }}</div></div>
+      <div class="rb-mid"><div class="rb-line"></div><div class="rb-dur">{{ bf.duration }}</div></div>
+      <div style="text-align:right;"><div class="rb-code">{{ bf.dest[:3].upper() }}</div><div class="rb-sub">{{ bf.dest }}</div></div>
+    </div>
+    <div class="times-row">
+      <div><div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(248,244,237,0.3);">Departs</div><div class="tr">{{ bf.dep }}</div></div>
+      <div style="text-align:center;"><div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(248,244,237,0.3);">Seats</div><div class="tr">{{ bf.seats|length }} seat(s)</div></div>
+      <div style="text-align:right;"><div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(248,244,237,0.3);">Arrives</div><div class="tr">{{ bf.arr }}</div></div>
+    </div>
+    <div class="total-blk">
+      <div class="tb-lbl">Amount Due</div>
+      <div class="tb-amt">{{ bf.total|inr }}</div>
+      <div class="tb-bk">{{ bf.seats|length }} seat(s) + GST + fees</div>
+      <div class="secure"><i class="fas fa-lock"></i> 256-bit SSL secured payment</div>
+    </div>
+  </div>
+
+  <!-- RIGHT form -->
+  <div class="pay-right">
+    <h3>Complete Payment</h3>
+    <p>Select your preferred payment method and enter details</p>
+
+    {% if error %}<div class="alert alert-err"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>{% endif %}
+
+    <div class="pm-grid">
+      <button type="button" class="pm on" onclick="selPM(this,'UPI')"><i class="fas fa-mobile-alt"></i>UPI</button>
+      <button type="button" class="pm" onclick="selPM(this,'Net Banking')"><i class="fas fa-university"></i>Net Banking</button>
+      <button type="button" class="pm" onclick="selPM(this,'Credit/Debit Card')"><i class="fas fa-credit-card"></i>Card</button>
+      <button type="button" class="pm" onclick="selPM(this,'Wallet')"><i class="fas fa-wallet"></i>Wallet</button>
+    </div>
+
+    <form method="POST" action="{{ url_for('payment') }}">
+      <input type="hidden" name="method" id="pm-input" value="UPI">
+
+      <div id="form-upi">
+        <div class="pf"><label>UPI ID</label><input type="text" name="upi_id" placeholder="yourname@upi"></div>
+      </div>
+      <div id="form-netbank" style="display:none;">
+        <div class="pf"><label>Select Bank</label><select name="bank"><option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option><option>Axis Bank</option></select></div>
+      </div>
+      <div id="form-card" style="display:none;">
+        <div class="pf"><label>Card Number</label><input type="text" name="card_num" placeholder="1234 5678 9012 3456" maxlength="19"></div>
+        <div class="cr">
+          <div class="pf"><label>Expiry</label><input type="text" name="expiry" placeholder="MM / YY"></div>
+          <div class="pf"><label>CVV</label><input type="password" name="cvv" placeholder="•••" maxlength="3"></div>
+        </div>
+      </div>
+      <div id="form-wallet" style="display:none;">
+        <div class="pf"><label>Select Wallet</label><select name="wallet"><option>Paytm</option><option>PhonePe</option><option>Amazon Pay</option></select></div>
+      </div>
+
+      <div class="pf"><label>Full Name</label><input type="text" name="pax_name" placeholder="Name as on booking" value="{{ session.name or '' }}"></div>
+      <div class="pf"><label>Reference / Transaction ID</label><input type="text" name="reference" placeholder="Enter your transaction reference"></div>
+
+      <button type="submit" class="btn-pay"><i class="fas fa-lock"></i> Pay {{ bf.total|inr }} Securely</button>
+      <div class="demo-note">★ Demo only · No real payment is processed</div>
+    </form>
+    <div style="margin-top:20px;text-align:center;"><a href="javascript:history.back()" style="font-size:14px;color:var(--teal);font-weight:500;text-decoration:none;"><i class="fas fa-arrow-left"></i> Back</a></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selPM(el,val){
+  document.querySelectorAll('.pm').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('pm-input').value=val;
+  ['upi','netbank','card','wallet'].forEach(k=>document.getElementById('form-'+k).style.display='none');
+  const map={UPI:'upi','Net Banking':'netbank','Credit/Debit Card':'card',Wallet:'wallet'};
+  document.getElementById('form-'+map[val]).style.display='';
+}
+</script>
+{% endblock %}

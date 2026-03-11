@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Select Seat{% endblock %}
+{% block extra_css %}
+body{background:var(--paper);}
+.seat-layout{display:grid;grid-template-columns:1fr 380px;min-height:calc(100vh - 57px);}
+.left{padding:44px 48px;overflow-y:auto;}
+.jbar{background:var(--white);border-radius:14px;padding:22px 28px;margin-bottom:28px;border:1.5px solid var(--mist);display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+.jb-code{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;}
+.jb-name{font-size:12px;color:var(--smoke);margin-top:2px;}
+.jb-arrow{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 12px;}
+.jb-line{width:100%;height:2px;border-radius:2px;background:linear-gradient(to right,var(--teal),var(--gold));}
+.jb-dur{font-size:11px;color:var(--smoke);letter-spacing:0.5px;}
+.jb-time{border-left:1.5px solid var(--mist);padding-left:20px;}
+.jb-tl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--smoke);}
+.jb-tv{font-size:20px;font-weight:700;margin:3px 0;}
+.jb-ts{font-size:11px;color:var(--teal);font-weight:600;}
+
+.legend{display:flex;gap:20px;margin-bottom:24px;flex-wrap:wrap;}
+.leg-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--smoke);}
+.ld{width:18px;height:18px;border-radius:4px;}
+
+.shell{background:var(--white);border-radius:16px;padding:32px;border:1.5px solid var(--mist);box-shadow:0 2px 20px var(--shadow);}
+.shell-hd{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--smoke);margin-bottom:24px;display:flex;align-items:center;gap:10px;}
+.shell-hd::after{content:'';flex:1;height:1px;background:var(--mist);}
+
+.seats-wrap{display:flex;justify-content:center;}
+.sgrid{display:grid;gap:10px;}
+.seat{aspect-ratio:1;border-radius:8px 8px 5px 5px;border:1.5px solid var(--mist);background:var(--paper);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--smoke);transition:all 0.2s;position:relative;user-select:none;}
+.seat::after{content:'';position:absolute;bottom:-5px;left:20%;right:20%;height:5px;background:var(--mist);border-radius:0 0 4px 4px;}
+.seat:hover:not(.booked){border-color:var(--teal);color:var(--teal);background:rgba(27,107,114,0.07);transform:scale(1.06);}
+.seat.sel{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 14px rgba(27,107,114,0.35);transform:scale(1.06);}
+.seat.sel::after{background:rgba(255,255,255,0.25);}
+.seat.booked{background:var(--mist);border-color:var(--mist);color:rgba(122,117,112,0.4);cursor:not-allowed;}
+
+/* right sidebar */
+.right{background:var(--ink);padding:40px 34px;display:flex;flex-direction:column;}
+.rp-logo{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--cream);margin-bottom:40px;}
+.rp-logo span{color:var(--gold);}
+.rp-sec{margin-bottom:26px;}
+.rp-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(248,244,237,0.38);margin-bottom:12px;}
+.rp-name{font-size:16px;font-weight:600;color:var(--cream);margin-bottom:4px;}
+.rp-route{font-size:13px;color:rgba(248,244,237,0.45);}
+.time-row{display:flex;gap:0;margin-top:12px;background:rgba(255,255,255,0.04);border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.06);}
+.tr-blk{flex:1;padding:12px 14px;text-align:center;}
+.tr-blk:first-child{border-right:1px solid rgba(255,255,255,0.06);}
+.tr-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(248,244,237,0.3);}
+.tr-val{font-size:17px;font-weight:700;color:var(--cream);margin:4px 0;}
+.tr-sub{font-size:10px;color:var(--gold);}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:10px;align-items:flex-start;align-content:flex-start;}
+.chip{background:var(--teal);color:#fff;padding:4px 11px;border-radius:4px;font-size:12px;font-weight:600;}
+.no-seat{color:rgba(248,244,237,0.25);font-size:13px;width:100%;text-align:center;padding:4px 0;}
+.pb{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:18px;}
+.pb-row{display:flex;justify-content:space-between;font-size:13px;color:rgba(248,244,237,0.55);margin-bottom:9px;}
+.pb-tot{border-top:1px solid rgba(255,255,255,0.1);padding-top:11px;margin-top:4px;font-size:18px;font-weight:700;color:var(--cream);}
+.pb-tot .pa{color:var(--gold);}
+.ams{display:flex;flex-wrap:wrap;gap:8px;}
+.am{font-size:11px;color:rgba(248,244,237,0.45);background:rgba(255,255,255,0.04);padding:5px 12px;border-radius:20px;display:flex;align-items:center;gap:5px;}
+.btn-proc{margin-top:auto;background:var(--gold);color:var(--ink);border:none;padding:17px;border-radius:8px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:10px;}
+.btn-proc:hover:not(:disabled){background:var(--gold-lt);transform:translateY(-2px);box-shadow:0 12px 32px rgba(200,169,110,0.4);}
+.btn-proc:disabled{background:rgba(255,255,255,0.08);color:rgba(248,244,237,0.28);cursor:not-allowed;transform:none;}
+{% endblock %}
+
+{% block content %}
+<div class="seat-layout">
+  <!-- LEFT -->
+  <div class="left">
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700;margin-bottom:6px;">
+      {% if svc.id.startswith('H') %}Select Your Room{% else %}Select Your Seats{% endif %}
+    </h2>
+    <p style="font-size:14px;color:var(--smoke);margin-bottom:28px;">{{ svc.name }}</p>
+
+    <div class="jbar">
+      <div><div class="jb-code">{{ (svc.src_code if svc.src_code is defined else svc.source[:3]) | upper }}</div><div class="jb-name">{{ svc.source if svc.source is defined else svc.city }}</div></div>
+      <div class="jb-arrow"><div class="jb-line"></div><div class="jb-dur">{{ svc.duration }}</div></div>
+      <div><div class="jb-code">{{ (svc.dst_code if svc.dst_code is defined else svc.dest[:3]) | upper }}</div><div class="jb-name">{{ svc.dest if svc.dest is defined else svc.city }}</div></div>
+      <div class="jb-time">
+        <div class="jb-tl">Departure</div>
+        <div class="jb-tv">{{ svc.dep }}</div>
+        <div class="jb-ts">Arrives {{ svc.arr }}</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="leg-item"><div class="ld" style="background:var(--paper);border:1.5px solid var(--mist);"></div> Available</div>
+      <div class="leg-item"><div class="ld" style="background:var(--teal);"></div> Selected</div>
+      <div class="leg-item"><div class="ld" style="background:var(--mist);"></div> Booked</div>
+    </div>
+
+    <div class="shell">
+      <div class="shell-hd">
+        <i class="fas fa-{% if svc.id.startswith('B') %}bus{% elif svc.id.startswith('T') %}train{% elif svc.id.startswith('F') %}plane{% else %}door-open{% endif %}"></i>
+        {% if svc.id.startswith('B') %}Bus Seat Layout{% elif svc.id.startswith('T') %}Train Berth Layout{% elif svc.id.startswith('F') %}Aircraft Seat Map{% else %}Available Rooms{% endif %}
+      </div>
+      <div class="seats-wrap">
+        <div class="sgrid" id="sgrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="rp-logo">Travel<span>Go</span></div>
+
+    <div class="rp-sec">
+      <div class="rp-lbl">Service</div>
+      <div class="rp-name">{{ svc.name }}</div>
+      <div class="rp-route">{{ svc.source if svc.source is defined else svc.city }} → {{ svc.dest if svc.dest is defined else svc.city }}</div>
+      <div class="time-row">
+        <div class="tr-blk"><div class="tr-lbl">Departs</div><div class="tr-val">{{ svc.dep }}</div><div class="tr-sub">{{ svc.source if svc.source is defined else svc.city }}</div></div>
+        <div class="tr-blk"><div class="tr-lbl">Arrives</div><div class="tr-val">{{ svc.arr }}</div><div class="tr-sub">{{ svc.dest if svc.dest is defined else svc.city }}</div></div>
+      </div>
+    </div>
+
+    <div class="rp-sec">
+      <div class="rp-lbl">Selected Seats</div>
+      <div class="chips" id="chips"><span class="no-seat">No seats selected</span></div>
+    </div>
+
+    <div class="rp-sec">
+      <div class="rp-lbl">Price Breakdown</div>
+      <div class="pb">
+        <div class="pb-row"><span id="pb-lbl">0 seats × {{ svc.price|inr }}</span><span id="pb-base">₹0</span></div>
+        <div class="pb-row"><span>Convenience fee</span><span>₹50</span></div>
+        <div class="pb-row"><span>GST (5%)</span><span id="pb-gst">₹0</span></div>
+        <div class="pb-row pb-tot"><span>Total</span><span class="pa" id="pb-total">₹50</span></div>
+      </div>
+    </div>
+
+    {% if svc.amenities %}
+    <div class="rp-sec">
+      <div class="rp-lbl">Included</div>
+      <div class="ams">
+        {% for a in svc.amenities %}
+        <div class="am"><i class="fas fa-check" style="color:var(--teal-lt);font-size:9px;"></i> {{ a }}</div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('book') }}" id="book-form">
+      <input type="hidden" name="service_id" value="{{ svc.id }}">
+      <input type="hidden" name="seats" id="seats-input">
+      <button type="submit" class="btn-proc" id="proc-btn" disabled>
+        <i class="fas fa-arrow-right"></i> Proceed to Payment
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const booked = {{ svc.booked | tojson }};
+const pricePerSeat = {{ svc.price }};
+const isHotel  = {{ 'true' if svc.id.startswith('H') else 'false' }};
+const isFlight = {{ 'true' if svc.id.startswith('F') else 'false' }};
+const isTrain  = {{ 'true' if svc.id.startswith('T') else 'false' }};
+const totalSeats = {{ svc.total_seats }};
+
+const selected = new Set();
+const grid = document.getElementById('sgrid');
+const cols = isHotel ? 3 : isFlight ? 6 : 4;
+grid.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+if(isHotel) grid.style.maxWidth='280px';
+else if(isFlight) grid.style.maxWidth='360px';
+else grid.style.maxWidth='260px';
+
+function flightLabel(i){
+  const r=Math.floor(i/6)+1;
+  const c=['A','B','C','D','E','F'][i%6];
+  return r+c;
+}
+
+for(let i=0;i<totalSeats;i++){
+  const num=i+1;
+  const isB=booked.includes(num);
+  const lbl=isHotel?`R${num}`:isFlight?flightLabel(i):num;
+  const el=document.createElement('div');
+  el.className='seat'+(isB?' booked':'');
+  el.textContent=lbl;
+  el.dataset.seat=num;
+  if(!isB) el.onclick=()=>toggle(num,el);
+  grid.appendChild(el);
+}
+
+function toggle(num,el){
+  if(selected.has(num)){selected.delete(num);el.classList.remove('sel');}
+  else{selected.add(num);el.classList.add('sel');}
+  update();
+}
+
+function fmt(n){return '₹'+n.toLocaleString('en-IN');}
+
+function update(){
+  const arr=[...selected].sort((a,b)=>a-b);
+  const base=pricePerSeat*arr.length;
+  const gst=Math.round(base*0.05);
+  const total=base+gst+50;
+
+  const chips=document.getElementById('chips');
+  chips.innerHTML=arr.length===0?'<span class="no-seat">No seats selected</span>'
+    :arr.map(n=>`<span class="chip">${isHotel?'R'+n:isFlight?flightLabel(n-1):n}</span>`).join('');
+
+  document.getElementById('pb-lbl').textContent=`${arr.length} × ${fmt(pricePerSeat)}`;
+  document.getElementById('pb-base').textContent=fmt(base);
+  document.getElementById('pb-gst').textContent=fmt(gst);
+  document.getElementById('pb-total').textContent=fmt(arr.length>0?total:50);
+  document.getElementById('seats-input').value=arr.join(',');
+
+  const btn=document.getElementById('proc-btn');
+  btn.disabled=arr.length===0;
+  btn.innerHTML=arr.length>0
+    ?`<i class="fas fa-arrow-right"></i> Pay ${fmt(total)}`
+    :`<i class="fas fa-arrow-right"></i> Proceed to Payment`;
+}
+</script>
+{% endblock %}
