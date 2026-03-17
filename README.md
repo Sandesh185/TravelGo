@@ -1,108 +1,192 @@
-# TravelGo — Python Flask + SQLite
+# ✈️ TravelGo — Cloud-Based Travel Booking System (AWS)
 
-A complete travel booking platform built with **Flask + SQLite**.  
-**No AWS. No DynamoDB. No cloud account needed.**  
-Everything runs locally — just Python.
+## 🚀 Overview
+
+TravelGo is a full-stack travel booking web application deployed on AWS.
+It allows users to book buses, trains, flights, and hotels with real-time cloud integration using DynamoDB and SNS.
 
 ---
 
-## ⚡ Quick Start
+## 🧰 Tech Stack
+
+### 🔹 Frontend
+
+* HTML, CSS (Jinja Templates)
+
+### 🔹 Backend
+
+* Python Flask
+
+### 🔹 Cloud (AWS)
+
+* **EC2 (t3.micro)** → Hosting Flask app
+* **DynamoDB** → NoSQL database for users & bookings
+* **SNS (Simple Notification Service)** → Email notifications
+
+### 🔹 Libraries
+
+* boto3 (AWS SDK)
+* werkzeug (password hashing)
+
+---
+
+## ☁️ System Architecture
+
+User → Flask App (EC2) → DynamoDB → SNS → Email Notification
+
+---
+
+## ✨ Features
+
+* User Registration & Login (secure password hashing)
+* Travel Booking System:
+
+  * Bus
+  * Train
+  * Flight
+  * Hotel
+* Seat/Room Selection
+* Payment Simulation
+* Booking Dashboard
+* Cancel Booking
+* Real-time Email Notification (SNS)
+
+---
+
+## 🔥 Project Evolution
+
+| Version | Description                   |
+| ------- | ----------------------------- |
+| v1      | Flask + SQLite (local app)    |
+| v2      | Migrated to AWS DynamoDB      |
+| v3      | Added SNS email notifications |
+| v4      | Deployed on AWS EC2           |
+
+---
+
+## ⚙️ Complete Setup Guide (Step-by-Step)
+
+### 1️⃣ Launch EC2 Instance
+
+* Instance Type: `t3.micro`
+* OS: Ubuntu
+* Allow ports:
+
+  * SSH (22)
+  * Custom TCP (5000)
+
+---
+
+### 2️⃣ Connect to EC2
 
 ```bash
-# 1. Install dependencies (only 2 packages!)
-pip install flask werkzeug
+ssh ubuntu@<your-ec2-public-ip>
+```
 
-# 2. Run the app
+---
+
+### 3️⃣ Clone Repository
+
+```bash
+git clone https://github.com/your-username/TravelGo.git
+cd TravelGo
+```
+
+---
+
+### 4️⃣ Create Virtual Environment
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+---
+
+### 5️⃣ Install Dependencies
+
+```bash
+pip install flask boto3 werkzeug
+```
+
+---
+
+### 6️⃣ Configure AWS Resources
+
+#### 🔹 DynamoDB Tables
+
+**Table 1: Travel_user**
+
+* Partition Key: `email` (String)
+
+**Table 2: bookings**
+
+* Partition Key: `booking_id` (String)
+
+**Global Secondary Index (GSI):**
+
+* Name: `email-index`
+* Key: `email`
+
+---
+
+#### 🔹 SNS Topic
+
+* Create SNS Topic
+* Subscribe using Email
+* Confirm subscription
+
+---
+
+### 7️⃣ Set Environment Variables
+
+```bash
+export AWS_REGION="us-east-1"
+export SNS_TOPIC_ARN="your-sns-topic-arn"
+export FLASK_SECRET_KEY="your-secret-key"
+```
+
+---
+
+### 8️⃣ Run Application
+
+```bash
 python app.py
-
-# 3. Open in browser
-# → http://127.0.0.1:5000
-```
-
-**Demo login:** `demo@travelgo.in` / `demo123`
-
----
-
-## 🗄️ Database
-
-Uses **SQLite** (`travelgo.db`) — auto-created on first run.  
-No setup, no server, no configuration required.
-
-| Table      | Purpose                        |
-|------------|--------------------------------|
-| `users`    | Registered users (hashed pwd)  |
-| `bookings` | All bookings with full details |
-
-Data **persists across restarts** (unlike the old in-memory version).
-
----
-
-## 📁 Project Structure
-
-```
-travelgo_flask/
-├── app.py               ← Flask app + SQLite logic
-├── travelgo.db          ← Auto-created SQLite database
-├── README.md
-└── templates/
-    ├── base.html        ← Shared nav, CSS, animations
-    ├── index.html       ← Landing page
-    ├── bus.html         ← Bus booking (terracotta theme)
-    ├── train.html       ← Train booking (teal theme)
-    ├── flight.html      ← Flight booking (navy theme)
-    ├── hotel.html       ← Hotel booking (purple theme)
-    ├── seat.html        ← Seat / room selection
-    ├── payment.html     ← Payment (UPI/Card/NetBank/Wallet)
-    ├── ticket.html      ← Printable e-ticket
-    ├── dashboard.html   ← Booking management + cancellation
-    ├── login.html       ← Login with demo hint
-    └── register.html    ← Registration
 ```
 
 ---
 
-## 🔐 Security
+### 9️⃣ Access Application
 
-- Passwords stored as **bcrypt hashes** via `werkzeug.security`
-- Flask session-based authentication
-- SQL injection protected via parameterized queries
-- CSRF: use Flask-WTF for production
-
----
-
-## 🗺️ User Flow
-
-```
-/              → Landing page
-/bus           → Search & select bus
-/train         → Search & select train
-/flight        → Search & select flight
-/hotel         → Search & select hotel
-/seat/<id>     → Choose seats (login required)
-/book          → POST: store selection in session
-/payment       → Enter payment details
-/ticket        → View & print e-ticket
-/dashboard     → All bookings + cancel
-/login         → Sign in
-/register      → Create account
-/logout        → Sign out
+```text
+http://<your-ec2-public-ip>:5000
 ```
 
 ---
 
-## 🌐 Deploy to Production
+## 📸 Output
 
-```bash
-pip install gunicorn
-gunicorn -w 4 -b 0.0.0.0:8000 app:app
-```
+* Booking stored in DynamoDB
+* Email notification sent via SNS
+* Live web app hosted on EC2
 
-Set a real secret key:
-```bash
-export FLASK_SECRET_KEY="your-long-random-secret-key-here"
-```
+---
 
-For production scale, swap SQLite for PostgreSQL using SQLAlchemy.
+## 🧠 Challenges Faced & Fixes
 
-# TravelGo
+* Region mismatch (AWS resources not visible)
+* DynamoDB table name case-sensitivity
+* Missing IAM roles for EC2
+* Security group port issues
+* Virtual environment reset after session refresh
 
+---
+
+## 🎯 Key Learnings
+
+* AWS service integration (EC2, DynamoDB, SNS)
+* Cloud deployment & debugging
+* Backend system design
+* Handling real-world errors in production-like environment
+
+---
